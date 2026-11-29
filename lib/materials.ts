@@ -1,4 +1,4 @@
-import { del, get, set } from 'idb-keyval'
+import { delMany, keys } from 'idb-keyval'
 import { collection, doc, getDocs, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import type { Chunk } from '@/lib/chunks'
@@ -6,8 +6,8 @@ import type { Format } from '@/lib/extract'
 import type { TermCounts } from '@/lib/topics'
 
 // Firestore: /materials/{id} holds the file's details; /materials/{id}/content/{n} holds its passages, split so each
-// doc stays well under Firestore's 1 MB limit. The original file is only cached in the uploader's browser (IndexedDB),
-// since storing files needs Firebase Storage (Blaze plan).
+// doc stays well under Firestore's 1 MB limit. The original file is never stored anywhere;
+// only its extracted passages are kept.
 export type InstructorMaterial = {
   id: string
   ownerUid: string
@@ -78,11 +78,10 @@ export async function deleteMaterial(id: string) {
   await batch.commit()
 }
 
-// ---- Original files, cached only in this browser ----
-const blobKey = (id: string) => `material-file:${id}`
-export const saveFile = (id: string, file: Blob) => set(blobKey(id), file)
-export const loadFile = (id: string) => get<Blob>(blobKey(id))
-export const deleteFile = (id: string) => del(blobKey(id))
+// Earlier versions cached originals in this browser (IndexedDB); clear any left over.
+export async function clearCachedFiles() {
+  try { await delMany((await keys()).filter(k => typeof k === 'string' && k.startsWith('material-file:'))) } catch {}
+}
 
 export const titleFromFileName = (name: string) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
 

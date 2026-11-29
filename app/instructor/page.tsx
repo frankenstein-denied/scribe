@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle2, ExternalLink, FileText, Flame, Library, Loader2, LogOut, Maximize2, Network, Search, Sparkles, Trash2, Upload, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileText, Flame, Library, Loader2, LogOut, Maximize2, Network, Search, Sparkles, Trash2, Upload, X } from 'lucide-react'
 import { FirebaseError } from 'firebase/app'
 import { signOut, useSession } from '@/lib/session'
 import { ScribeWidget } from '@/components/scribe/assistant-widget'
 import { HelpButton } from '@/components/help/help-guide'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ACCEPT, extractText, formatOf, rejectReason, type Format } from '@/lib/extract'
-import { createMaterial, deleteFile, deleteMaterial, formatBytes, listMyMaterials, loadFile, saveChunks, saveFile, titleFromFileName, updateMaterial, type InstructorMaterial } from '@/lib/materials'
+import { clearCachedFiles, createMaterial, deleteMaterial, formatBytes, listMyMaterials, saveChunks, titleFromFileName, updateMaterial, type InstructorMaterial } from '@/lib/materials'
 import { termCounts } from '@/lib/topics'
 import { chunkPages } from '@/lib/chunks'
 import { analyze, buildGraph, NODE_COLORS, toNetwork, topicNodeId } from '@/lib/graph'
@@ -70,6 +70,8 @@ export default function InstructorDashboard() {
   const subjects = allSubjects
   const subjectOf = (id: string) => subjects.find(s => s.id === id)
 
+  useEffect(() => { clearCachedFiles() }, [])
+
   useEffect(() => {
     if (!user) return
     listMyMaterials(user.uid).then(async list => {
@@ -114,7 +116,6 @@ export default function InstructorDashboard() {
           return
         }
         try {
-          await saveFile(id, file)
           const { text, pages, pageTexts, paged } = await extractText(file)
           // Passages first, so a file is never 'ready' without them.
           await saveChunks(id, chunkPages(pageTexts, paged))
@@ -131,12 +132,7 @@ export default function InstructorDashboard() {
     const before = materials
     setMaterials(list => list.filter(m => m.id !== id))
     if (selectedId === id) setSelectedId(null)
-    try { await deleteMaterial(id); deleteFile(id) } catch { setMaterials(before); failSync() }
-  }
-  const open = async (m: InstructorMaterial) => {
-    const blob = await loadFile(m.id)
-    if (blob) window.open(URL.createObjectURL(blob), '_blank', 'noopener')
-    else setSyncError('The original file is only kept on the computer it was uploaded from. Students still get its text.')
+    try { await deleteMaterial(id) } catch { setMaterials(before); failSync() }
   }
 
   const ready = materials.filter(m => m.status === 'ready')
@@ -219,7 +215,6 @@ export default function InstructorDashboard() {
             <select aria-label={`Subject for ${m.title}`} value={m.subjectId} onChange={e => patch(m.id, { subjectId: e.target.value })}><option value="">No subject</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.code}</option>)}</select>
             <div className="row-actions">
               {m.status === 'ready' && <button className="icon-button" aria-label={`Show ${m.title} in graph`} title="Show in graph" onClick={() => { setSelectedId(m.id); showView('graph') }}><Network /></button>}
-              <button className="icon-button" aria-label={`Open ${m.title}`} title="Open file" onClick={() => open(m)}><ExternalLink /></button>
               <button className="icon-button danger" aria-label={`Remove ${m.title}`} title="Remove" onClick={() => remove(m.id)}><Trash2 /></button>
             </div>
           </li>)}</ul>}
@@ -253,7 +248,6 @@ export default function InstructorDashboard() {
             <h3>Connected files ({related.length})</h3>
             {related.length ? <ul className="related-list">{related.map(r => <li key={r.other.id}><button onClick={() => setSelectedId(r.other.id)}><strong>{r.other.title}</strong><span>{Math.round(r.score * 100)}% overlap · {r.shared.slice(0, 3).join(', ')}</span></button></li>)}</ul> : <p className="muted">No strong overlap with your other files yet.</p>}
             <h3>Preview</h3><p className="excerpt">{selectedMaterial.excerpt}…</p>
-            <button className="outline-button" onClick={() => open(selectedMaterial)}><ExternalLink /> Open file</button>
           </>}
           {selectedTopic && <>
             <h2>#{selectedTopic}</h2>

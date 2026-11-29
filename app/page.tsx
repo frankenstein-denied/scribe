@@ -3,13 +3,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle2, ExternalLink, FileText, ListChecks, Loader2, Menu, Send, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileText, ListChecks, Loader2, Menu, Send, X } from 'lucide-react'
 import { StudentSidebar } from '@/components/student/sidebar'
 import { ScribeAvatar } from '@/components/scribe/avatar'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { signOut, useSession } from '@/lib/session'
 import { loadLibrary, type Library, type Passage } from '@/lib/library'
-import { loadFile } from '@/lib/materials'
 import { buildIndex, queryTerms, stem } from '@/lib/retrieval'
 import { respond } from '@/lib/assistant'
 import { recordUsage, usageTargets } from '@/lib/usage'
@@ -73,17 +72,10 @@ function NotebookCell({ cell, n, terms, selecting, selected, onToggle, onSource,
 }
 
 function SourcePanel({ cell, terms, onClose }: { cell: Cell; terms: string[]; onClose: () => void }) {
-  const [note, setNote] = useState('')
   const p = cell.passage
-  const open = async () => {
-    const blob = await loadFile(p.materialId)
-    if (blob) window.open(URL.createObjectURL(blob) + (p.format === 'pdf' && p.page ? `#page=${p.page}` : ''), '_blank', 'noopener')
-    else setNote('The original file is only on your instructor’s computer. The full passage is shown above.')
-  }
   return <aside className="source-panel" aria-label="Source details">
     <div className="source-head"><div><h2>{p.title}</h2><p>{[cite(p), p.profName].filter(Boolean).join(' · ')}</p></div><button className="icon-button" onClick={onClose} aria-label="Close source"><X /></button></div>
     <div className="source-body"><p>Full passage from {p.fileName}</p><blockquote className="nb-text"><Highlighted text={p.text} terms={terms} /></blockquote></div>
-    <div className="source-foot">{note && <p className="source-note">{note}</p>}<button className="outline-button" onClick={open}><ExternalLink /> Open {p.format.toUpperCase()}{p.page && p.format === 'pdf' ? ` at page ${p.page}` : ''}</button></div>
   </aside>
 }
 
