@@ -188,7 +188,7 @@ export default function InstructorDashboard() {
           className={`dropzone ${dragging ? 'dragging' : ''}`}
           onDragOver={e => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); setDragging(false); setConsent({ files: Array.from(e.dataTransfer.files) }) }}
+          onDrop={e => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length > 0) setConsent({ files: Array.from(e.dataTransfer.files) }) }}
         >
           <Upload />
           <strong>Drop files here or <button className="text-link" onClick={() => setConsent({ files: null })}>browse</button></strong>

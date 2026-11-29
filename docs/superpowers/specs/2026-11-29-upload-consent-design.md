@@ -21,11 +21,11 @@ stop keeping them entirely so the pop-up can truthfully say the original is neve
 
 ## Dialog content
 1. Your file is read on this computer and its text is extracted.
-2. The text is split into passages and stored in SCRIBE with your name and the subject.
+2. The text is split into passages and stored in SCRIBE with your name, email, the file's name and the subject.
 3. Any signed-in SorSU user may be shown these passages in answers, quizzes and the assistant; SCRIBE counts how
    often each file is used.
 4. The original file is never kept — not on our servers and not on this computer. It is discarded right after reading.
-5. You can remove a file at any time, which deletes all its passages.
+5. You can remove a file at any time. This deletes its passages from SCRIBE, so students can no longer search or be shown them. Text already saved in a student's chats or study sets stays there.
 6. You confirm you have the right to share this material and it contains no private student data.
 
 ## Code changes
