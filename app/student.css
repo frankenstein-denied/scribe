@@ -44,7 +44,6 @@ a.new-chat { color:var(--ink); text-decoration:none; }
 .chat-toast a { font-weight:600; text-decoration:none; }
 .chat-toast .icon-button { padding:4px; }
 .source-body .nb-text { font-size:14px; }
-.source-foot .outline-button svg { width:15px; }
 
 /* Title dialog. */
 .modal-backdrop { position:fixed; inset:0; background:#211b1c66; display:grid; place-items:center; padding:16px; z-index:10; animation:fadein .15s ease; }
@@ -189,7 +188,6 @@ a.new-chat { color:var(--ink); text-decoration:none; }
 .app-shell > .sidebar { position:sticky; top:0; height:100vh; }
 .chat-toast.error { background:var(--maroon-50); border-color:var(--line-2); color:var(--maroon-900); }
 .chat-toast.error > svg { color:var(--danger); }
-.source-note { margin:0 0 10px; font-size:12px; color:var(--muted); }
 
 /* 2nd brain */
 .brain-main { gap:14px; }

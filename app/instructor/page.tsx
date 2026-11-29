@@ -17,6 +17,7 @@ import { chunkPages } from '@/lib/chunks'
 import { analyze, buildGraph, NODE_COLORS, toNetwork, topicNodeId } from '@/lib/graph'
 import { subjects as allSubjects } from '@/types'
 import { UsageView } from '@/components/instructor/usage-view'
+import { UploadConsent } from '@/components/instructor/upload-consent'
 import './dashboard.css'
 
 // Canvas + d3 only work in the browser.
@@ -64,6 +65,7 @@ export default function InstructorDashboard() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [fitSignal, setFitSignal] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
+  const [consent, setConsent] = useState<{ files: File[] | null } | null>(null) // null = closed; files null = opened from browse
   const queue = useRef(Promise.resolve())
 
   // Subjects aren't assigned to instructors yet, so every CICT subject is offered.
@@ -186,16 +188,17 @@ export default function InstructorDashboard() {
           className={`dropzone ${dragging ? 'dragging' : ''}`}
           onDragOver={e => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); setDragging(false); upload(e.dataTransfer.files) }}
+          onDrop={e => { e.preventDefault(); setDragging(false); setConsent({ files: Array.from(e.dataTransfer.files) }) }}
         >
           <Upload />
-          <strong>Drop files here or <button className="text-link" onClick={() => fileInput.current?.click()}>browse</button></strong>
+          <strong>Drop files here or <button className="text-link" onClick={() => setConsent({ files: null })}>browse</button></strong>
           <span>PDF, PowerPoint (.pptx), or Word (.docx) · up to 50 MB each · multiple files at once</span>
           <label className="subject-select">Add to subject
             <select value={uploadSubject} onChange={e => setUploadSubject(e.target.value)}><option value="">No subject</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.code} · {s.title}</option>)}</select>
           </label>
           <input ref={fileInput} type="file" accept={ACCEPT} multiple hidden onChange={e => { if (e.target.files) upload(e.target.files); e.target.value = '' }} />
         </section>
+        {consent && <UploadConsent onCancel={() => setConsent(null)} onAgree={() => { if (consent.files) upload(consent.files); else fileInput.current?.click(); setConsent(null) }} />}
 
         {rejected.length > 0 && <div className="reject-list" role="alert">
           <div><AlertCircle /><strong>{rejected.length} file{rejected.length > 1 ? 's' : ''} not uploaded</strong><button className="icon-button" aria-label="Dismiss" onClick={() => setRejected([])}><X /></button></div>
